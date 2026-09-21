@@ -2,12 +2,18 @@
 export const localCertificates = [
   {
     id: "mindluster-website-design",
-    Title: "Website Design Fundamentals — Mindluster (2026)",
+    Title: {
+      fr: "Website Design Fundamentals — Mindluster (2026)",
+      en: "Website Design Fundamentals — Mindluster (2026)",
+    },
     Img: "/certificates/website-design-mindluster.webp",
   },
   {
     id: "innov-t-devops",
-    Title: "Attestation de formation DevOps — INNOV-T Madagascar (2025)",
+    Title: {
+      fr: "Attestation de formation DevOps — INNOV-T Madagascar (2025)",
+      en: "DevOps training certificate — INNOV-T Madagascar (2025)",
+    },
     Img: "/certificates/devops-innov-t.webp",
   },
 ];

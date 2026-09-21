@@ -12,17 +12,21 @@ import WelcomeScreen from "./Pages/WelcomeScreen";
 import { AnimatePresence } from "framer-motion";
 // import notfound from "./Pages/404"; // supprimé : inutilisé
 import NotFoundPage from "./Pages/404";
+import { useLanguage } from "./i18n/LanguageContext";
 
-const Footer = ({ owner = "RAVELOSON Sarah Amygdala" }) => (
+const Footer = ({ owner = "RAVELOSON Sarah Amygdala" }) => {
+  const { t } = useLanguage();
+  return (
   <footer>
     <center>
       <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
       <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
-  © {new Date().getFullYear()}Sarah. Tous droits réservés.
+  © {new Date().getFullYear()} Sarah. {t("footer.rights")}
 </span>
     </center>
   </footer>
-);
+  );
+};
 
 const LandingPage = ({ showWelcome, setShowWelcome }) => {
   return (

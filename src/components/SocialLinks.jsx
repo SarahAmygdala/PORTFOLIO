@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Linkedin, Github, Instagram, ExternalLink } from "lucide-react";
 import AOS from "aos";
 import "aos/dist/aos.css";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const socialLinks = [
   {
@@ -56,6 +57,7 @@ const chunkBy2 = (arr) => {
 };
 
 const SocialLinks = () => {
+  const { t } = useLanguage();
   const primary = socialLinks.find((l) => l.isPrimary);
   const others = socialLinks.filter((l) => !l.isPrimary);
   const rows = chunkBy2(others); // [[insta, github], [tiktok], ...]
@@ -68,7 +70,7 @@ const SocialLinks = () => {
     <div className="w-full bg-gradient-to-br from-white/10 to-white/5 rounded-2xl p-6 py-8 backdrop-blur-xl">
       <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2" data-aos="fade-down">
         <span className="inline-block w-8 h-1 bg-indigo-500 rounded-full"></span>
-        Réseaux & contacts
+        {t("social.title")}
       </h3>
 
       {/* Ligne principale LinkedIn */}
@@ -96,10 +98,10 @@ const SocialLinks = () => {
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-bold pt-[0.2rem] text-gray-200 tracking-tight leading-none group-hover:text-white transition-colors duration-300">
-                {primary.displayName}
+                {t("social.linkedinTitle")}
               </span>
               <span className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
-                {primary.subText}
+                {t("social.linkedinSub")}
               </span>
             </div>
           </div>

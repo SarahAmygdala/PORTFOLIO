@@ -3,8 +3,11 @@ import { MessageCircle, UserCircle2, Loader2, AlertCircle, Send, ImagePlus, X, P
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { supabase } from '../supabase';
+import { useLanguage } from '../i18n/LanguageContext';
 
-const Comment = memo(({ comment, formatDate, index, isPinned = false }) => (
+const Comment = memo(({ comment, formatDate, index, isPinned = false }) => {
+  const { t } = useLanguage();
+  return (
   <div
     className={`px-4 pt-4 pb-2 rounded-xl border transition-all group hover:shadow-lg hover:-translate-y-0.5 ${
       isPinned
@@ -15,7 +18,7 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false }) => (
     {isPinned && (
       <div className="flex items-center gap-2 mb-3 text-indigo-400">
         <Pin className="w-4 h-4" />
-        <span className="text-xs font-medium uppercase tracking-wide">Commentaire épinglé</span>
+        <span className="text-xs font-medium uppercase tracking-wide">{t('comments.pinned')}</span>
       </div>
     )}
 
@@ -23,7 +26,7 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false }) => (
       {comment.profile_image ? (
         <img
           src={comment.profile_image}
-          alt={`Photo de ${comment.user_name}`}
+          alt={`${t('comments.photoOf')} ${comment.user_name}`}
           className={`w-10 h-10 rounded-full object-cover border-2 flex-shrink-0 ${
             isPinned ? 'border-indigo-500/50' : 'border-indigo-500/30'
           }`}
@@ -48,7 +51,7 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false }) => (
             </h4>
             {isPinned && (
               <span className="px-2 py-0.5 text-xs bg-indigo-500/20 text-indigo-300 rounded-full">
-                Admin
+                {t('comments.admin')}
               </span>
             )}
           </div>
@@ -63,10 +66,12 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false }) => (
       </div>
     </div>
   </div>
-));
+  );
+});
 
 const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
   const [newComment, setNewComment] = useState('');
+  const { t } = useLanguage();
   const [userName, setUserName] = useState('');
   const [imagePreview, setImagePreview] = useState(null);
   const [imageFile, setImageFile] = useState(null);
@@ -78,13 +83,13 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
     if (file) {
       // Taille max 5 Mo
       if (file.size > 5 * 1024 * 1024) {
-        alert('La taille de l’image doit être inférieure à 5 Mo. Choisis une image plus légère.');
+        alert(t('comments.tooBig'));
         if (e.target) e.target.value = '';
         return;
       }
       // Type d’image uniquement
       if (!file.type.startsWith('image/')) {
-        alert('Merci de sélectionner un fichier image valide (PNG/JPG…).');
+        alert(t('comments.notImage'));
         if (e.target) e.target.value = '';
         return;
       }
@@ -94,7 +99,7 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
       reader.onloadend = () => setImagePreview(reader.result);
       reader.readAsDataURL(file);
     }
-  }, []);
+  }, [t]);
 
   const handleTextareaChange = useCallback((e) => {
     setNewComment(e.target.value);
@@ -121,14 +126,14 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2" data-aos="fade-up" data-aos-duration="1000">
         <label className="block text-sm font-medium text-white">
-          Nom <span className="text-red-400">*</span>
+          {t('comments.name')} <span className="text-red-400">*</span>
         </label>
         <input
           type="text"
           value={userName}
           onChange={(e) => setUserName(e.target.value)}
           maxLength={15}
-          placeholder="Entrez votre nom"
+          placeholder={t('comments.namePlaceholder')}
           className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
           required
         />
@@ -136,30 +141,30 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
 
       <div className="space-y-2" data-aos="fade-up" data-aos-duration="1200">
         <label className="block text-sm font-medium text-white">
-          Message <span className="text-red-400">*</span>
+          {t('comments.message')} <span className="text-red-400">*</span>
         </label>
         <textarea
           ref={textareaRef}
           value={newComment}
           maxLength={200}
           onChange={handleTextareaChange}
-          placeholder="Écrivez votre message ici…"
+          placeholder={t('comments.messagePlaceholder')}
           className="w-full p-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none min-h-[120px]"
           required
         />
-        <p className="text-xs text-gray-400">200 caractères max.</p>
+        <p className="text-xs text-gray-400">{t('comments.maxChars')}</p>
       </div>
 
       <div className="space-y-2" data-aos="fade-up" data-aos-duration="1400">
         <label className="block text-sm font-medium text-white">
-          Photo de profil <span className="text-gray-400">(facultatif)</span>
+          {t('comments.photo')} <span className="text-gray-400">{t('comments.optional')}</span>
         </label>
         <div className="flex items-center gap-4 p-4 bg-white/5 border border-white/10 rounded-xl">
           {imagePreview ? (
             <div className="flex items-center gap-4">
               <img
                 src={imagePreview}
-                alt="Aperçu de la photo"
+                alt={t('comments.photoPreview')}
                 className="w-16 h-16 rounded-full object-cover border-2 border-indigo-500/50"
               />
               <button
@@ -172,7 +177,7 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all group"
               >
                 <X className="w-4 h-4" />
-                <span>Retirer la photo</span>
+                <span>{t('comments.removePhoto')}</span>
               </button>
             </div>
           ) : (
@@ -190,10 +195,10 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition-all border border-dashed border-indigo-500/50 hover:border-indigo-500 group"
               >
                 <ImagePlus className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                <span>Choisir une photo</span>
+                <span>{t('comments.choosePhoto')}</span>
               </button>
               <p className="text-center text-gray-400 text-sm mt-2">
-                Taille max : 5 Mo
+                {t('comments.maxSize')}
               </p>
             </div>
           )}
@@ -212,12 +217,12 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
           {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Envoi…</span>
+              <span>{t('comments.sending')}</span>
             </>
           ) : (
             <>
               <Send className="w-4 h-4" />
-              <span>Publier</span>
+              <span>{t('comments.publish')}</span>
             </>
           )}
         </div>
@@ -231,6 +236,7 @@ const Komentar = () => {
   const [pinnedComment, setPinnedComment] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const { lang, t } = useLanguage();
 
   useEffect(() => {
     AOS.init({ once: false, duration: 1000 });
@@ -325,12 +331,12 @@ const Komentar = () => {
 
       if (error) throw error;
     } catch (err) {
-      setError("Échec de l'envoi du commentaire. Réessayez.");
+      setError(t('comments.submitError'));
       console.error('Erreur ajout commentaire:', err);
     } finally {
       setIsSubmitting(false);
     }
-  }, [uploadImage]);
+  }, [uploadImage, t]);
 
   // FR relative dates
   const formatDate = useCallback((timestamp) => {
@@ -341,15 +347,15 @@ const Komentar = () => {
     const diffHours = Math.floor(diffMinutes / 60);
     const diffDays = Math.floor(diffHours / 24);
 
-    if (diffMinutes < 1) return "À l’instant";
-    if (diffMinutes < 60) return `il y a ${diffMinutes} min`;
-    if (diffHours < 24) return `il y a ${diffHours} h`;
-    if (diffDays < 7) return `il y a ${diffDays} j`;
+    if (diffMinutes < 1) return t('comments.justNow');
+    if (diffMinutes < 60) return t('comments.minutesAgo').replace('{n}', diffMinutes);
+    if (diffHours < 24) return t('comments.hoursAgo').replace('{n}', diffHours);
+    if (diffDays < 7) return t('comments.daysAgo').replace('{n}', diffDays);
 
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-US', {
       year: 'numeric', month: 'short', day: 'numeric'
     }).format(date);
-  }, []);
+  }, [lang, t]);
 
   const totalComments = comments.length + (pinnedComment ? 1 : 0);
 
@@ -361,7 +367,7 @@ const Komentar = () => {
             <MessageCircle className="w-6 h-6 text-indigo-400" />
           </div>
           <h3 className="text-xl font-semibold text-white">
-            Commentaires <span className="text-indigo-400">({totalComments})</span>
+            {t('comments.title')} <span className="text-indigo-400">({totalComments})</span>
           </h3>
         </div>
       </div>
@@ -391,7 +397,7 @@ const Komentar = () => {
           {comments.length === 0 && !pinnedComment ? (
             <div className="text-center py-8" data-aos="fade-in">
               <UserCircle2 className="w-12 h-12 text-indigo-400 mx-auto mb-3 opacity-50" />
-              <p className="text-gray-400">Aucun commentaire pour le moment. Lancez la discussion !</p>
+              <p className="text-gray-400">{t('comments.empty')}</p>
             </div>
           ) : (
             comments.map((comment, index) => (

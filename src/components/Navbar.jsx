@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import LanguageToggle from "./LanguageToggle";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("Home");
+  const { t } = useLanguage();
   
   // Libellés FR, ancres inchangées
   const navItems = [
-    { href: "#Home",        label: "Accueil" },
-    { href: "#About",       label: "À propos" },
-    { href: "#Portofolio",  label: "Portfolio" }, // garde l’ancre #Portofolio
-    { href: "#Contact",     label: "Contact" },
+    { href: "#Home",        label: t("nav.home") },
+    { href: "#About",       label: t("nav.about") },
+    { href: "#Portofolio",  label: t("nav.portfolio") }, // garde l’ancre #Portofolio
+    { href: "#Contact",     label: t("nav.contact") },
   ];
 
   useEffect(() => {
@@ -77,7 +80,7 @@ const Navbar = () => {
               href="#Home"
               onClick={(e) => scrollToSection(e, "#Home")}
               className="text-xl font-bold bg-gradient-to-r from-[#a855f7] to-[#6366f1] bg-clip-text text-transparent"
-              aria-label="Revenir en haut de la page"
+              aria-label={t("nav.backToTop")}
               title="Sarah"
             >
               Sarah
@@ -89,7 +92,7 @@ const Navbar = () => {
             <div className="ml-8 flex items-center space-x-8">
               {navItems.map((item) => (
                 <a
-                  key={item.label}
+                  key={item.href}
                   href={item.href}
                   onClick={(e) => scrollToSection(e, item.href)}
                   className="group relative px-1 py-2 text-sm font-medium"
@@ -112,17 +115,19 @@ const Navbar = () => {
                   />
                 </a>
               ))}
+              <LanguageToggle />
             </div>
           </div>
 
-          {/* Bouton menu mobile */}
-          <div className="md:hidden">
+          {/* Bouton langue + menu mobile */}
+          <div className="md:hidden flex items-center gap-3">
+            <LanguageToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
               className={`relative p-2 text-[#e2d3fd] hover:text-white transition-transform duration-300 ease-in-out transform ${
                 isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
               }`}
-              aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
             >
@@ -142,7 +147,7 @@ const Navbar = () => {
         <div className="px-4 py-6 space-y-4">
           {navItems.map((item, index) => (
             <a
-              key={item.label}
+              key={item.href}
               href={item.href}
               onClick={(e) => scrollToSection(e, item.href)}
               className={`block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${

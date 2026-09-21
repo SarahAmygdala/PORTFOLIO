@@ -4,10 +4,12 @@ import SocialLinks from "../components/SocialLinks";
 import Komentar from "../components/Commentar";
 import AOS from "aos";
 import "aos/dist/aos.css";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useLanguage();
 
   // ✅ petit toast maison
   const [toast, setToast] = useState({ show: false, type: "success", text: "" });
@@ -52,14 +54,11 @@ const ContactPage = () => {
 
       if (!res.ok) throw new Error("FormSubmit error");
 
-      showToast("success", "Message envoyé avec succès. Merci !");
+      showToast("success", t("contact.success"));
       setFormData({ name: "", email: "", message: "" });
     } catch (err) {
       // En cas de CORS ou autre, on informe clairement
-      showToast(
-        "error",
-        "Échec de l’envoi. Vérifie l’adresse FormSubmit ou réessaie plus tard."
-      );
+      showToast("error", t("contact.error"));
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -99,7 +98,7 @@ const ContactPage = () => {
               WebkitTextFillColor: "transparent",
             }}
           >
-            Contact
+            {t("contact.title")}
           </span>
         </h2>
         <p
@@ -107,7 +106,7 @@ const ContactPage = () => {
           data-aos-duration="1100"
           className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2"
         >
-          Une question, une idée, un projet&nbsp;? Écrivez-moi — je vous réponds rapidement.
+          {t("contact.subtitle")}
         </p>
       </div>
 
@@ -121,10 +120,10 @@ const ContactPage = () => {
             <div className="flex justify-between items-start mb-8">
               <div>
                 <h2 className="text-4xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-                  Me contacter
+                  {t("contact.formTitle")}
                 </h2>
                 <p className="text-gray-400">
-                  Parlez-moi de votre besoin et voyons comment avancer.
+                  {t("contact.formSubtitle")}
                 </p>
               </div>
               <Share2 className="w-10 h-10 text-[#6366f1] opacity-50" />
@@ -136,7 +135,7 @@ const ContactPage = () => {
                 <input
                   type="text"
                   name="name"
-                  placeholder="Votre nom"
+                  placeholder={t("contact.name")}
                   value={formData.name}
                   onChange={handleChange}
                   disabled={isSubmitting}
@@ -150,7 +149,7 @@ const ContactPage = () => {
                 <input
                   type="email"
                   name="email"
-                  placeholder="Votre e-mail"
+                  placeholder={t("contact.email")}
                   value={formData.email}
                   onChange={handleChange}
                   disabled={isSubmitting}
@@ -163,7 +162,7 @@ const ContactPage = () => {
                 <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-gray-400 group-focus-within:text-[#6366f1] transition-colors" />
                 <textarea
                   name="message"
-                  placeholder="Votre message"
+                  placeholder={t("contact.message")}
                   value={formData.message}
                   onChange={handleChange}
                   disabled={isSubmitting}
@@ -180,7 +179,7 @@ const ContactPage = () => {
                 className="w-full bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-[#6366f1]/20 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
               >
                 <Send className="w-5 h-5" />
-                {isSubmitting ? "Envoi en cours…" : "Envoyer le message"}
+                {isSubmitting ? t("contact.sending") : t("contact.send")}
               </button>
             </form>
 

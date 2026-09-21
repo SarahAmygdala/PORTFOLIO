@@ -2,9 +2,12 @@ import React, { useEffect, memo, useMemo } from "react"
 import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles } from "lucide-react"
 import AOS from 'aos'
 import 'aos/dist/aos.css'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // Composants mémoïsés
-const Header = memo(() => (
+const Header = memo(() => {
+  const { t } = useLanguage();
+  return (
   <div className="text-center lg:mb-8 mb-2 px-[5%]">
     <div className="inline-block relative group">
       <h2 
@@ -12,12 +15,13 @@ const Header = memo(() => (
         data-aos="zoom-in-up"
         data-aos-duration="600"
       >
-        À propos
+        {t("about.title")}
       </h2>
     </div>
 
   </div>
-));
+  );
+});
 
 const ProfileImage = memo(() => (
   <div className="flex justify-end items-center sm:p-12 sm:py-0 sm:pb-0 p-0 py-2 pb-2">
@@ -104,6 +108,7 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
 ));
 
 const AboutPage = () => {
+  const { t } = useLanguage();
   // Calculs mémoïsés
   const { totalProjects, totalCertificates, YearExperience } = useMemo(() => {
     const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
@@ -145,27 +150,27 @@ const AboutPage = () => {
       icon: Code,
       color: "from-[#6366f1] to-[#a855f7]",
       value: totalProjects,
-      label: "Projets",
-      description: "Solutions web conçues avec soin",
+      label: t("about.stats.projects"),
+      description: t("about.stats.projectsDesc"),
       animation: "fade-right",
     },
     {
       icon: Award,
       color: "from-[#a855f7] to-[#6366f1]",
       value: totalCertificates,
-      label: "Expériences",
-      description: "Compétences attestées",
+      label: t("about.stats.experiences"),
+      description: t("about.stats.experiencesDesc"),
       animation: "fade-up",
     },
     {
       icon: Globe,
       color: "from-[#6366f1] to-[#a855f7]",
       value: YearExperience,
-      label: "Années d’expérience",
-      description: "Parcours d’amélioration continue",
+      label: t("about.stats.years"),
+      description: t("about.stats.yearsDesc"),
       animation: "fade-left",
     },
-  ], [totalProjects, totalCertificates, YearExperience]);
+  ], [totalProjects, totalCertificates, YearExperience, t]);
 
   return (
     <div
@@ -183,7 +188,7 @@ const AboutPage = () => {
               data-aos-duration="1000"
             >
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-                Bonjour, je suis
+                {t("about.hello")}
               </span>
               <span 
                 className="block mt-2 text-gray-200"
@@ -200,7 +205,7 @@ const AboutPage = () => {
               data-aos-duration="1500"
             >
               <div className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light" data-aos="fade-up" data-aos-delay="1000">
-Mes projets sont pensés pour être simples à comprendre, agréables à utiliser et durables dans le temps&nbsp;: des écrans clairs, des interactions fluides et une exécution robuste qui tient dans la durée.
+{t("about.intro")}
 </div>
             </div>
 
@@ -218,7 +223,7 @@ Mes projets sont pensés pour être simples à comprendre, agréables à utilise
                 </svg>
               </div>
               <blockquote className="text-gray-300 text-center lg:text-left italic font-medium text-sm relative z-10 pl-6">
-                « L’IA comme alliée du travail bien fait — jamais un substitut. »
+                {t("about.quote")}
               </blockquote>
             </div>
 
@@ -229,7 +234,7 @@ Mes projets sont pensés pour être simples à comprendre, agréables à utilise
                   data-aos-duration="800"
                   className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center lg:justify-start gap-2 shadow-lg hover:shadow-xl "
                 >
-                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" /> Télécharger le CV
+                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" /> {t("about.downloadCv")}
                 </button>
               </a>
               <a href="#Portofolio" className="w-full lg:w-auto">
@@ -238,7 +243,7 @@ Mes projets sont pensés pour être simples à comprendre, agréables à utilise
                   data-aos-duration="1000"
                   className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg border border-[#a855f7]/50 text-[#a855f7] font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center lg:justify-start gap-2 hover:bg-[#a855f7]/10 "
                 >
-                  <Code className="w-4 h-4 sm:w-5 sm:h-5" /> Voir les projets
+                  <Code className="w-4 h-4 sm:w-5 sm:h-5" /> {t("about.seeProjects")}
                 </button>
               </a>
             </div>
@@ -250,7 +255,7 @@ Mes projets sont pensés pour être simples à comprendre, agréables à utilise
         <a href="#Portofolio">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 cursor-pointer">
             {statsData.map((stat) => (
-              <StatCard key={stat.label} {...stat} />
+              <StatCard key={stat.animation} {...stat} />
             ))}
           </div>
         </a>

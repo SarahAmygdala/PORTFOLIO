@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, CalendarDays, ArrowRight } from "lucide-react";
+import { useLanguage } from "../i18n/LanguageContext";
 
-const ExperienceCard = ({ role, company, type, period, summary, missions = [], technologies = [], projectId, logo }) => {
+const ExperienceCard = ({ role, company, type, period, summary, missions, technologies = [], projectId, logo }) => {
   const [logoError, setLogoError] = useState(false);
+  const { t, pick } = useLanguage();
+  const missionList = pick(missions) || [];
 
   return (
   <div className="group relative w-full">
@@ -18,7 +21,7 @@ const ExperienceCard = ({ role, company, type, period, summary, missions = [], t
               <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 p-2 rounded-xl bg-white border border-white/10 flex items-center justify-center">
                 <img
                   src={logo}
-                  alt={`Logo ${company}`}
+                  alt={`${t("experience.logoAlt")} ${company}`}
                   className="max-w-full max-h-full object-contain"
                   loading="lazy"
                   onError={() => setLogoError(true)}
@@ -31,26 +34,26 @@ const ExperienceCard = ({ role, company, type, period, summary, missions = [], t
             )}
             <div>
               <h3 className="text-lg md:text-xl font-semibold bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200 bg-clip-text text-transparent">
-                {role}
+                {pick(role)}
               </h3>
               <p className="text-white/90 font-medium">
                 {company}
-                {type && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/20 align-middle">{type}</span>}
+                {type && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/20 align-middle">{pick(type)}</span>}
               </p>
             </div>
           </div>
           <div className="inline-flex items-center gap-2 text-sm text-slate-400 md:whitespace-nowrap">
             <CalendarDays className="w-4 h-4" />
-            <span>{period}</span>
+            <span>{pick(period)}</span>
           </div>
         </div>
 
-        {summary && <p className="text-gray-300/90 text-sm md:text-base leading-relaxed">{summary}</p>}
+        {summary && <p className="text-gray-300/90 text-sm md:text-base leading-relaxed">{pick(summary)}</p>}
 
         {/* Missions */}
-        {missions.length > 0 && (
+        {missionList.length > 0 && (
           <ul className="space-y-2">
-            {missions.map((mission, index) => (
+            {missionList.map((mission, index) => (
               <li key={index} className="flex items-start gap-3 text-sm md:text-base text-gray-300">
                 <span className="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-blue-400 to-purple-400" />
                 <span>{mission}</span>
@@ -77,7 +80,7 @@ const ExperienceCard = ({ role, company, type, period, summary, missions = [], t
               to={`/project/${projectId}`}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/90 text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95 shrink-0"
             >
-              Voir le projet
+              {t("experience.seeProject")}
               <ArrowRight className="w-4 h-4" />
             </Link>
           )}

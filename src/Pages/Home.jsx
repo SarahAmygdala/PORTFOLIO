@@ -3,41 +3,48 @@ import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucid
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // Composants mémoïsés
-const StatusBadge = memo(() => (
+const StatusBadge = memo(() => {
+  const { t } = useLanguage();
+  return (
   <div className="inline-block animate-float lg:mx-0" data-aos="zoom-in" data-aos-delay="400">
     <div className="relative group">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-full blur opacity-30 group-hover:opacity-50 transition duration-1000"></div>
       <div className="relative px-3 sm:px-4 py-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10">
         <span className="bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-transparent bg-clip-text sm:text-sm text-[0.7rem] font-medium flex items-center">
           <Sparkles className="sm:w-4 sm:h-4 w-3 h-3 mr-2 text-blue-400" />
-         Créativité pilotée par le code
+         {t("home.badge")}
         </span>
       </div>
     </div>
   </div>
-));
+  );
+});
 
-const MainTitle = memo(() => (
+const MainTitle = memo(() => {
+  const { t } = useLanguage();
+  return (
   <div className="space-y-2" data-aos="fade-up" data-aos-delay="400">
     <h1 className="text-5xl sm:text-6xl md:text-6xl lg:text-6xl xl:text-7xl font-bold tracking-tight">
       <span className="relative inline-block">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#6366f1] to-[#a855f7] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
-          Développeuse web
+          {t("home.titleLine1")}
         </span>
       </span>
       <br />
       <span className="relative inline-block mt-2">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#6366f1] to-[#a855f7] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent">
-          Full-stack
+          {t("home.titleLine2")}
         </span>
       </span>
     </h1>
   </div>
-));
+  );
+});
 
 const TechStack = memo(({ tech }) => (
   <div className="px-4 py-2 hidden sm:block rounded-full bg-white/5 backdrop-blur-sm border border-white/10 text-sm text-gray-300 hover:bg-white/10 transition-colors">
@@ -45,7 +52,7 @@ const TechStack = memo(({ tech }) => (
   </div>
 ));
 
-const CTAButton = memo(({ href, text, icon: Icon }) => (
+const CTAButton = memo(({ href, text, icon: Icon, slide = false }) => (
   <a href={href}>
     <button className="group relative w-[160px]">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-[#4f52c9] to-[#8644c5] rounded-xl opacity-50 blur-md group-hover:opacity-90 transition-all duration-700"></div>
@@ -55,7 +62,7 @@ const CTAButton = memo(({ href, text, icon: Icon }) => (
           <span className="bg-gradient-to-r from-gray-200 to-white bg-clip-text text-transparent font-medium z-10">
             {text}
           </span>
-          <Icon className={`w-4 h-4 text-gray-200 ${text === 'Contact' ? 'group-hover:translate-x-1' : 'group-hover:rotate-45'} transform transition-all duration-300 z-10`} />
+          <Icon className={`w-4 h-4 text-gray-200 ${slide ? 'group-hover:translate-x-1' : 'group-hover:rotate-45'} transform transition-all duration-300 z-10`} />
         </span>
       </div>
     </button>
@@ -77,11 +84,6 @@ const SocialLink = memo(({ icon: Icon, link }) => (
 const TYPING_SPEED = 100;
 const ERASING_SPEED = 50;
 const PAUSE_DURATION = 2000;
-const WORDS = [
-  "Développeuse web full-stack",
-  "Laravel • React • Vue.js",
-  "APIs REST • MySQL • PostgreSQL"
-];
 const TECH_STACK = [
   "Laravel", "React", "Vue.js", "PHP",
   "Node.js", "MySQL", "PostgreSQL",
@@ -100,6 +102,16 @@ const Home = () => {
   const [charIndex, setCharIndex] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
+  const { lang, t } = useLanguage()
+  const WORDS = t("home.typing")
+
+  // Relance l'effet dactylo quand la langue change
+  useEffect(() => {
+    setText("")
+    setCharIndex(0)
+    setWordIndex(0)
+    setIsTyping(true)
+  }, [lang])
 
   // Init AOS
   useEffect(() => {
@@ -134,7 +146,7 @@ const Home = () => {
         setIsTyping(true);
       }
     }
-  }, [charIndex, isTyping, wordIndex]);
+  }, [charIndex, isTyping, wordIndex, WORDS]);
 
   useEffect(() => {
     const timeout = setTimeout(
@@ -146,7 +158,7 @@ const Home = () => {
 
   // Lottie
   const lottieOptions = {
-    src: "https://lottie.host/58753882-bb6a-49f5-a2c0-950eda1e135a/NLbpVqGegK.lottie",
+    src: "/Lottie.json",
     loop: true,
     autoplay: true,
     rendererSettings: {
@@ -162,10 +174,10 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#030014] overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] " id="Home">
+    <div className="lg:min-h-screen bg-[#030014] overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] " id="Home">
       <div className={`relative z-10 transition-all duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
-        <div className="container mx-auto  min-h-screen ">
-          <div className="flex flex-col lg:flex-row items-center justify-center h-screen md:justify-between gap-0 sm:gap-12 lg:gap-20">
+        <div className="container mx-auto lg:min-h-screen">
+          <div className="flex flex-col lg:flex-row items-center justify-center pt-24 lg:pt-0 lg:h-screen md:justify-between gap-0 sm:gap-12 lg:gap-20">
             {/* Colonne gauche */}
             <div className="w-full lg:w-1/2 space-y-6 sm:space-y-8 text-left lg:text-left order-1 lg:order-1 lg:mt-0"
               data-aos="fade-right"
@@ -185,13 +197,13 @@ const Home = () => {
                 {/* Description */}
                 <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
                 data-aos="fade-up" data-aos-delay="1000">
-                J’aide à concevoir des applications web <strong>fiables</strong> et <strong>maintenables</strong> : interfaces fluides, APIs robustes et données sûres. Stack : <strong>Laravel</strong>, <strong>React/Vue.js</strong>, <strong>APIs REST</strong>, <strong>MySQL</strong> & <strong>PostgreSQL</strong>.
+                {t("home.descriptionBefore")}<strong>{t("home.reliable")}</strong>{t("home.and")}<strong>{t("home.maintainable")}</strong>{t("home.descriptionAfter")}<strong>Laravel</strong>, <strong>React/Vue.js</strong>, <strong>{lang === "fr" ? "APIs REST" : "REST APIs"}</strong>, <strong>MySQL</strong>{t("home.stackAnd")}<strong>PostgreSQL</strong>.
                 </p>
 
                 {/* Boutons d’action */}
                 <div className="flex flex-row gap-3 w-full justify-start" data-aos="fade-up" data-aos-delay="1400">
-                  <CTAButton href="#Portofolio" text="Projets" icon={ExternalLink} />
-                  <CTAButton href="#Contact" text="Contact" icon={Mail} />
+                  <CTAButton href="#Portofolio" text={t("home.ctaProjects")} icon={ExternalLink} />
+                  <CTAButton href="#Contact" text={t("home.ctaContact")} icon={Mail} slide />
                 </div>
 
                 {/* Liens sociaux (à personnaliser) */}
@@ -204,7 +216,7 @@ const Home = () => {
             </div>
 
             {/* Colonne droite - Lottie */}
-            <div className="w-full py-[10%] sm:py-0 lg:w-1/2 h-auto lg:h-[600px] xl:h-[750px] relative flex items-center justify-center order-2 lg:order-2 mt-8 lg:mt-0"
+            <div className="w-full pt-[5%] pb-[12%] sm:py-0 lg:w-1/2 h-auto lg:h-[600px] xl:h-[750px] relative flex items-center justify-center order-2 lg:order-2 mt-6 lg:mt-0"
               onMouseEnter={() => setIsHovering(true)}
               onMouseLeave={() => setIsHovering(false)}
               data-aos="fade-left"

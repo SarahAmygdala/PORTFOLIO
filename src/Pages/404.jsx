@@ -1,9 +1,11 @@
 import React from "react";
 import { Home, ArrowLeft } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-[#030014] relative flex items-center justify-center px-4">
@@ -23,11 +25,10 @@ export default function NotFoundPage() {
 
         {/* Message */}
         <h2 className="text-2xl md:text-3xl font-semibold text-white mb-3">
-          Oups ! Page introuvable
+          {t("notFound.title")}
         </h2>
         <p className="text-gray-300/80 max-w-md mx-auto mb-10">
-          La page que vous recherchez a peut-être été déplacée, supprimée,
-          ou n’a jamais existé.
+          {t("notFound.text")}
         </p>
 
         {/* Actions */}
@@ -37,7 +38,7 @@ export default function NotFoundPage() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
           >
             <ArrowLeft size={18} />
-            <span>Retour</span>
+            <span>{t("notFound.back")}</span>
           </button>
 
           <Link
@@ -45,7 +46,7 @@ export default function NotFoundPage() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white hover:scale-[1.02] transition-transform"
           >
             <Home size={18} />
-            <span>Aller à l’accueil</span>
+            <span>{t("notFound.home")}</span>
           </Link>
         </div>
       </div>

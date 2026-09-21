@@ -2,9 +2,11 @@ import React, { useState } from "react"
 import { Modal, IconButton, Box, Fade, Backdrop, Zoom, Typography } from "@mui/material"
 import CloseIcon from "@mui/icons-material/Close"
 import FullscreenIcon from "@mui/icons-material/Fullscreen"
+import { useLanguage } from "../i18n/LanguageContext"
 
 const Certificate = ({ ImgSertif, Title }) => {
 	const [open, setOpen] = useState(false)
+	const { t } = useLanguage()
 
 	const handleOpen = () => {
 		setOpen(true)
@@ -113,7 +115,7 @@ const Certificate = ({ ImgSertif, Title }) => {
 								fontWeight: 600,
 								textShadow: "0 2px 4px rgba(0,0,0,0.3)",
 							}}>
-							Voir les détails
+							{t("certificate.seeDetails")}
 						</Typography>
 					</Box>
 				</Box>

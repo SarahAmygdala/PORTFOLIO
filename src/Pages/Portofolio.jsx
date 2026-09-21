@@ -19,9 +19,13 @@ import ExperienceCard from "../components/ExperienceCard";
 import { localProjects } from "../data/localProjects";
 import { experiences } from "../data/experiences";
 import { localCertificates } from "../data/localCertificates";
+import { useLanguage } from "../i18n/LanguageContext";
 import { Code, Award, Boxes } from "lucide-react";
 
-const ToggleButton = ({ onClick, isShowingMore }) => (
+const ToggleButton = ({ onClick, isShowingMore }) => {
+  const { t } = useLanguage();
+  const label = isShowingMore ? t("portfolio.showLess") : t("portfolio.showMore");
+  return (
   <button
     onClick={onClick}
     className="
@@ -47,11 +51,11 @@ const ToggleButton = ({ onClick, isShowingMore }) => (
       relative
       overflow-hidden
     "
-    aria-label={isShowingMore ? "Voir moins" : "Voir plus"}
-    title={isShowingMore ? "Voir moins" : "Voir plus"}
+    aria-label={label}
+    title={label}
   >
     <span className="relative z-10 flex items-center gap-2">
-      {isShowingMore ? "Voir moins" : "Voir plus"}
+      {label}
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="16"
@@ -73,7 +77,8 @@ const ToggleButton = ({ onClick, isShowingMore }) => (
     </span>
     <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-500/50 transition-all duration-300 group-hover:w-full"></span>
   </button>
-);
+  );
+};
 
 function TabPanel({ children, value, index, ...other }) {
   return (
@@ -135,6 +140,7 @@ const techStacks = [
 
 export default function FullWidthTabs() {
   const theme = useTheme();
+  const { t, pick } = useLanguage();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState(localProjects);
   const [certificates, setCertificates] = useState(localCertificates);
@@ -245,12 +251,12 @@ export default function FullWidthTabs() {
               WebkitTextFillColor: "transparent",
             }}
           >
-            Mon portfolio
+            {t("portfolio.title")}
           </span>
         </h2>
         <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">
-          Explorez mon parcours à travers des <strong>projets</strong>, des <strong>expériences</strong> et mes{" "}
-          <strong>technologies</strong>. Chaque section représente une étape de mon apprentissage continu.
+          {t("portfolio.introBefore")}<strong>{t("portfolio.projects")}</strong>{t("portfolio.introMiddle")}<strong>{t("portfolio.experiences")}</strong>{t("portfolio.introAnd")}
+          <strong>{t("portfolio.technologies")}</strong>{t("portfolio.introAfter")}
         </p>
       </div>
 
@@ -324,20 +330,20 @@ export default function FullWidthTabs() {
           >
             <Tab
               icon={<Code className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label="Projets"
-              aria-label="Onglet Projets"
+              label={t("portfolio.tabProjects")}
+              aria-label={`${t("portfolio.tabAria")} ${t("portfolio.tabProjects")}`}
               {...a11yProps(0)}
             />
             <Tab
               icon={<Award className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label="Expériences"
-              aria-label="Onglet Expériences"
+              label={t("portfolio.tabExperiences")}
+              aria-label={`${t("portfolio.tabAria")} ${t("portfolio.tabExperiences")}`}
               {...a11yProps(1)}
             />
             <Tab
               icon={<Boxes className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label="Technologies"
-              aria-label="Onglet Technologies"
+              label={t("portfolio.tabTechnologies")}
+              aria-label={`${t("portfolio.tabAria")} ${t("portfolio.tabTechnologies")}`}
               {...a11yProps(2)}
             />
           </Tabs>
@@ -357,8 +363,8 @@ export default function FullWidthTabs() {
                     <CardProject
                       Img={project.Img}
                       Imgs={project.Imgs}
-                      Title={project.Title}
-                      Description={project.Description}
+                      Title={pick(project.Title)}
+                      Description={pick(project.Description)}
                       Github={project.Github}
                       id={project.id}
                     />
@@ -385,7 +391,7 @@ export default function FullWidthTabs() {
 
             {certificates.length > 0 && (
               <>
-                <h3 className="mt-12 mb-6 text-xl font-semibold text-white/90 text-center">Certificats</h3>
+                <h3 className="mt-12 mb-6 text-xl font-semibold text-white/90 text-center">{t("portfolio.certificates")}</h3>
                 <div className="container mx-auto flex justify-center items-center overflow-hidden">
                   <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
                     {displayedCertificates.map((certificate, index) => (
@@ -394,7 +400,7 @@ export default function FullWidthTabs() {
                         data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                         data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
                       >
-                        <Certificate ImgSertif={certificate.Img} Title={certificate.Title} />
+                        <Certificate ImgSertif={certificate.Img} Title={pick(certificate.Title)} />
                       </div>
                     ))}
                   </div>
