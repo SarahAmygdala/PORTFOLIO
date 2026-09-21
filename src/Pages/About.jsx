@@ -15,15 +15,7 @@ const Header = memo(() => (
         À propos
       </h2>
     </div>
-    <p 
-      className="mt-2 text-gray-400 max-w-2xl mx-auto text-base sm:text-lg flex items-center justify-center gap-2"
-      data-aos="zoom-in-up"
-      data-aos-duration="800"
-    >
-      <Sparkles className="w-5 h-5 text-purple-400" />
-      Donner du rythme aux idées — et de la clarté aux écrans
-      <Sparkles className="w-5 h-5 text-purple-400" />
-    </p>
+
   </div>
 ));
 
@@ -161,7 +153,7 @@ const AboutPage = () => {
       icon: Award,
       color: "from-[#a855f7] to-[#6366f1]",
       value: totalCertificates,
-      label: "Certificats",
+      label: "Expériences",
       description: "Compétences attestées",
       animation: "fade-up",
     },
@@ -202,16 +194,15 @@ const AboutPage = () => {
               </span>
             </h2>
             
-            <p 
+            <div 
               className="text-base sm:text-lg lg:text-xl text-gray-400 leading-relaxed text-justify pb-4 sm:pb-0"
               data-aos="fade-right"
               data-aos-duration="1500"
             >
-              <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light" data-aos="fade-up" data-aos-delay="1000">
+              <div className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light" data-aos="fade-up" data-aos-delay="1000">
 Mes projets sont pensés pour être simples à comprendre, agréables à utiliser et durables dans le temps&nbsp;: des écrans clairs, des interactions fluides et une exécution robuste qui tient dans la durée.
-</p>
-
-            </p>
+</div>
+            </div>
 
             {/* Encadré citation */}
             <div 

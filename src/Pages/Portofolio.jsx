@@ -15,6 +15,9 @@ import TechStackIcon from "../components/TechStackIcon";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
+import ExperienceCard from "../components/ExperienceCard";
+import { localProjects } from "../data/localProjects";
+import { experiences } from "../data/experiences";
 import { Code, Award, Boxes } from "lucide-react";
 
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -125,7 +128,7 @@ const techStacks = [
 export default function FullWidthTabs() {
   const theme = useTheme();
   const [value, setValue] = useState(0);
-  const [projects, setProjects] = useState([]);
+  const [projects, setProjects] = useState(localProjects);
   const [certificates, setCertificates] = useState([]);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
@@ -152,11 +155,18 @@ export default function FullWidthTabs() {
       const projectData = projectsResponse.data || [];
       const certificateData = certificatesResponse.data || [];
 
-      setProjects(projectData);
+      // Projets locaux toujours en tête ; on filtre les placeholders Supabase
+      const filteredSupabaseProjects = projectData.filter(p => 
+        p.Title !== "Projet de démonstration" && p.id !== 1
+      );
+
+      const combinedProjects = [...localProjects, ...filteredSupabaseProjects];
+
+      setProjects(combinedProjects);
       setCertificates(certificateData);
 
-      // Cache local (inchangé)
-      localStorage.setItem("projects", JSON.stringify(projectData));
+      // Cache local
+      localStorage.setItem("projects", JSON.stringify(combinedProjects));
       localStorage.setItem("certificates", JSON.stringify(certificateData));
     } catch (error) {
       console.error("Erreur lors du chargement des données Supabase :", error.message);
@@ -168,8 +178,22 @@ export default function FullWidthTabs() {
     const cachedProjects = localStorage.getItem("projects");
     const cachedCertificates = localStorage.getItem("certificates");
 
-    if (cachedProjects && cachedCertificates) {
-      setProjects(JSON.parse(cachedProjects));
+    if (cachedProjects) {
+      const parsedProjects = JSON.parse(cachedProjects);
+      // On s'assure que tous les projets locaux sont présents (et à jour) dans le cache
+      const hasLocalProjects = localProjects.every(local =>
+        parsedProjects.some(p => p.id === local.id && JSON.stringify(p) === JSON.stringify(local))
+      );
+      
+      if (!hasLocalProjects) {
+        // Ancien cache : on garde l'état initial qui contient les projets locaux
+        localStorage.removeItem("projects"); 
+      } else {
+        setProjects(parsedProjects);
+      }
+    }
+
+    if (cachedCertificates) {
       setCertificates(JSON.parse(cachedCertificates));
     }
 
@@ -209,7 +233,7 @@ export default function FullWidthTabs() {
           </span>
         </h2>
         <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">
-          Explorez mon parcours à travers des <strong>projets</strong>, des <strong>certificats</strong> et mes{" "}
+          Explorez mon parcours à travers des <strong>projets</strong>, des <strong>expériences</strong> et mes{" "}
           <strong>technologies</strong>. Chaque section représente une étape de mon apprentissage continu.
         </p>
       </div>
@@ -290,8 +314,8 @@ export default function FullWidthTabs() {
             />
             <Tab
               icon={<Award className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label="Certificats"
-              aria-label="Onglet Certificats"
+              label="Expériences"
+              aria-label="Onglet Expériences"
               {...a11yProps(1)}
             />
             <Tab
@@ -316,6 +340,7 @@ export default function FullWidthTabs() {
                   >
                     <CardProject
                       Img={project.Img}
+                      Imgs={project.Imgs}
                       Title={project.Title}
                       Description={project.Description}
                       Link={project.Link}
@@ -332,25 +357,38 @@ export default function FullWidthTabs() {
             )}
           </TabPanel>
 
-          {/* Certificats */}
+          {/* Expériences (+ certificats éventuels) */}
           <TabPanel value={value} index={1} dir={theme.direction}>
-            <div className="container mx-auto flex justify-center items-center overflow-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
-                {displayedCertificates.map((certificate, index) => (
-                  <div
-                    key={certificate.id || index}
-                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
-                  >
-                    <Certificate ImgSertif={certificate.Img} />
-                  </div>
-                ))}
-              </div>
+            <div className="container mx-auto max-w-4xl space-y-5">
+              {experiences.map((experience, index) => (
+                <div key={experience.id} data-aos="fade-up" data-aos-duration={1000 + index * 200}>
+                  <ExperienceCard {...experience} />
+                </div>
+              ))}
             </div>
-            {certificates.length > initialItems && (
-              <div className="mt-6 w-full flex justify-start">
-                <ToggleButton onClick={() => toggleShowMore("certificates")} isShowingMore={showAllCertificates} />
-              </div>
+
+            {certificates.length > 0 && (
+              <>
+                <h3 className="mt-12 mb-6 text-xl font-semibold text-white/90 text-center">Certificats</h3>
+                <div className="container mx-auto flex justify-center items-center overflow-hidden">
+                  <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
+                    {displayedCertificates.map((certificate, index) => (
+                      <div
+                        key={certificate.id || index}
+                        data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
+                        data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                      >
+                        <Certificate ImgSertif={certificate.Img} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {certificates.length > initialItems && (
+                  <div className="mt-6 w-full flex justify-start">
+                    <ToggleButton onClick={() => toggleShowMore("certificates")} isShowingMore={showAllCertificates} />
+                  </div>
+                )}
+              </>
             )}
           </TabPanel>
 

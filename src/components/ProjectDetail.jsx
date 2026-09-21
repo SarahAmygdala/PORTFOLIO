@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, ExternalLink, Github, Code2, Star,
-  ChevronRight, Layers, Layout, Globe, Package, Cpu, Code,
+  ChevronRight, Layers, Layout, Globe, Package, Cpu, Code, Database,
+  ChevronLeft, Shield, FileText, FileSpreadsheet, Anchor
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
+import { localProjects } from "../data/localProjects";
 
 const TECH_ICONS = {
   React: Globe,
@@ -14,6 +17,25 @@ const TECH_ICONS = {
   Javascript: Code,
   HTML: Code,
   CSS: Code,
+  Laravel: Code2,
+  PostgreSQL: Database,
+  MySQL: Database,
+  PHP: Code,
+  Docker: Package,
+  "Chart.js": Layout,
+  "Alpine.js": Code2,
+  Vite: Cpu,
+  Blade: Layout,
+  "Laravel Breeze": Shield,
+  DomPDF: FileText,
+  "Laravel Excel": FileSpreadsheet,
+  "Render.com": Globe,
+  "Laravel Sail": Anchor,
+  "Vue 3": Layout,
+  TypeScript: Code,
+  "Inertia.js": Layers,
+  "Tailwind CSS": Layout,
+  "Laravel 12": Code2,
   default: Package,
 };
 
@@ -45,7 +67,11 @@ const FeatureItem = ({ feature }) => (
 );
 
 const ProjectStats = ({ project }) => {
-  const techStackCount = project?.TechStack?.length || 0;
+  const techStackCount = project?.TechStack?.reduce((acc, curr) => {
+    if (typeof curr === "string") return acc + 1;
+    if (curr.technologies) return acc + curr.technologies.length;
+    return acc;
+  }, 0) || 0;
   const featuresCount = project?.Features?.length || 0;
 
   return (
@@ -104,22 +130,77 @@ const ProjectDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
-    const selectedProject = storedProjects.find((p) => String(p.id) === id);
+    let selectedProject = storedProjects.find((p) => String(p.id) === id);
+
+    // Fallback pour les projets locaux (au cas où le localStorage est vide ou en retard)
+    if (!selectedProject) {
+      selectedProject = localProjects.find((p) => p.id === id);
+    }
 
     if (selectedProject) {
       const enhancedProject = {
         ...selectedProject,
         Features: selectedProject.Features || [],
         TechStack: selectedProject.TechStack || [],
-        Github: selectedProject.Github || "https://github.com/SarahAmygdala", // ✅ ton GitHub par défaut
+        Imgs: selectedProject.Imgs || (selectedProject.Img ? [selectedProject.Img] : []),
+        Github: selectedProject.Github || "https://github.com/SarahAmygdala",
       };
       setProject(enhancedProject);
     }
   }, [id]);
+
+  const projectImages = project?.Imgs || [];
+  const hasMultipleImages = projectImages.length > 1;
+
+  useEffect(() => {
+    if (!isAutoPlaying || !hasMultipleImages) return;
+
+    const interval = setInterval(() => {
+      setDirection(1);
+      setCurrentIndex((prev) => (prev + 1) % projectImages.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, hasMultipleImages, projectImages.length]);
+
+  const handleNext = useCallback(() => {
+    setDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % projectImages.length);
+    setIsAutoPlaying(false);
+  }, [projectImages.length]);
+
+  const handlePrev = useCallback(() => {
+    setDirection(-1);
+    setCurrentIndex((prev) => (prev - 1 + projectImages.length) % projectImages.length);
+    setIsAutoPlaying(false);
+  }, [projectImages.length]);
+
+  const variants = {
+    enter: {
+      scale: 1.1,
+      opacity: 0,
+      filter: "blur(10px)",
+    },
+    center: {
+      zIndex: 1,
+      scale: 1,
+      opacity: 1,
+      filter: "blur(0px)",
+    },
+    exit: {
+      zIndex: 0,
+      scale: 0.95,
+      opacity: 0,
+      filter: "blur(10px)",
+    }
+  };
 
   if (!project) {
     return (
@@ -219,10 +300,25 @@ const ProjectDetails = () => {
                   Technologies utilisées
                 </h3>
                 {project.TechStack.length > 0 ? (
-                  <div className="flex flex-wrap gap-2 md:gap-3">
-                    {project.TechStack.map((tech, index) => (
-                      <TechBadge key={index} tech={tech} />
-                    ))}
+                  <div className="space-y-6">
+                    {project.TechStack[0]?.category ? (
+                      project.TechStack.map((group, index) => (
+                        <div key={index} className="space-y-3">
+                          <h4 className="text-sm font-medium text-blue-400/80 uppercase tracking-wider">{group.category}</h4>
+                          <div className="flex flex-wrap gap-2 md:gap-3">
+                            {group.technologies.map((tech, idx) => (
+                              <TechBadge key={idx} tech={tech} />
+                            ))}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex flex-wrap gap-2 md:gap-3">
+                        {project.TechStack.map((tech, index) => (
+                          <TechBadge key={index} tech={tech} />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <p className="text-sm md:text-base text-gray-400 opacity-50">
@@ -232,16 +328,70 @@ const ProjectDetails = () => {
               </div>
             </div>
 
-            {/* Colonne droite */}
+            {/* Colonne droite - Slider */}
             <div className="space-y-6 md:space-y-10 animate-slideInRight">
-              <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-                <div className="absolute inset-0 bg-gradient-to-t from-[#030014] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <img
-                  src={project.Img}
-                  alt={project.Title}
-                  className="w-full object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
-                />
-                <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl" />
+              <div 
+                className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group gallery-container aspect-video"
+                onMouseEnter={() => setIsAutoPlaying(false)}
+                onMouseLeave={() => setIsAutoPlaying(true)}
+              >
+                <AnimatePresence initial={false} custom={direction}>
+                  <motion.img
+                    key={currentIndex}
+                    src={projectImages[currentIndex]}
+                    custom={direction}
+                    variants={variants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{
+                      scale: { type: "spring", stiffness: 300, damping: 30 },
+                      opacity: { duration: 0.5 },
+                      filter: { duration: 0.5 }
+                    }}
+                    alt={`${project.Title} - Image ${currentIndex + 1}`}
+                    className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-700 will-change-transform"
+                  />
+                </AnimatePresence>
+                
+                <div className="absolute inset-0 bg-gradient-to-t from-[#030014] via-transparent to-transparent opacity-50" />
+
+                {/* Navigation Buttons */}
+                {hasMultipleImages && (
+                  <>
+                    <button
+                      onClick={handlePrev}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/70 z-20 backdrop-blur-sm"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button
+                      onClick={handleNext}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/70 z-20 backdrop-blur-sm"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+                    
+                    {/* Pagination Indicators */}
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+                      {projectImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => {
+                            setDirection(idx > currentIndex ? 1 : -1);
+                            setCurrentIndex(idx);
+                            setIsAutoPlaying(false);
+                          }}
+                          className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                            idx === currentIndex ? "bg-white w-6" : "bg-white/40"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+                
+                <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl pointer-events-none" />
               </div>
 
               <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 hover:border-white/20 transition-colors duration-300 group">

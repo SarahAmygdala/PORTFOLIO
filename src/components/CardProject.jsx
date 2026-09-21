@@ -1,34 +1,134 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, ArrowRight, ImageOff } from "lucide-react";
+import { ExternalLink, ArrowRight, ImageOff, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
+const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Imgs = [] }) => {
   const [imgError, setImgError] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+  // Utilise Imgs s'il est fourni, sinon utilise Img
+  const projectImages = Imgs.length > 0 ? Imgs : (Img ? [Img] : []);
+  const hasMultipleImages = projectImages.length > 1;
+
+  useEffect(() => {
+    if (!isAutoPlaying || !hasMultipleImages) return;
+
+    const interval = setInterval(() => {
+      setDirection(1);
+      setCurrentIndex((prev) => (prev + 1) % projectImages.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, hasMultipleImages, projectImages.length]);
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    setDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % projectImages.length);
+    setIsAutoPlaying(false);
+  };
+
+  const handlePrev = (e) => {
+    e.preventDefault();
+    setDirection(-1);
+    setCurrentIndex((prev) => (prev - 1 + projectImages.length) % projectImages.length);
+    setIsAutoPlaying(false);
+  };
+
+  const variants = {
+    enter: {
+      scale: 1.1,
+      opacity: 0,
+      filter: "blur(10px)",
+    },
+    center: {
+      zIndex: 1,
+      scale: 1,
+      opacity: 1,
+      filter: "blur(0px)",
+    },
+    exit: {
+      zIndex: 0,
+      scale: 0.95,
+      opacity: 0,
+      filter: "blur(10px)",
+    }
+  };
 
   const hasDemo = Boolean(ProjectLink);
   const hasDetails = Boolean(id);
 
   return (
-    <div className="group relative w-full">
+    <motion.div 
+      layout
+      className="group relative w-full"
+      onMouseEnter={() => setIsAutoPlaying(false)}
+      onMouseLeave={() => setIsAutoPlaying(true)}
+    >
       <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-lg border border-white/10 shadow-2xl transition-all duration-300 hover:shadow-purple-500/20">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300" />
 
         <div className="relative p-5 z-10">
-          {/* Image / Fallback */}
+          {/* Image / Slider */}
           <div className="relative overflow-hidden rounded-lg aspect-video bg-white/5 border border-white/10">
-            {Img && !imgError ? (
-              <img
-                src={Img}
-                alt={Title ? `Aperçu du projet ${Title}` : "Aperçu du projet"}
-                className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-                onError={() => setImgError(true)}
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center gap-3 text-gray-400">
-                <ImageOff className="w-5 h-5" />
-                <span className="text-sm">Aperçu indisponible</span>
-              </div>
+            <AnimatePresence initial={false} custom={direction}>
+              {projectImages.length > 0 && !imgError ? (
+                <motion.img
+                  key={currentIndex}
+                  src={projectImages[currentIndex]}
+                  custom={direction}
+                  variants={variants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{
+                    scale: { type: "spring", stiffness: 300, damping: 30 },
+                    opacity: { duration: 0.5 },
+                    filter: { duration: 0.5 }
+                  }}
+                  alt={`${Title} - Image ${currentIndex + 1}`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  onError={() => setImgError(true)}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center gap-3 text-gray-400">
+                  <ImageOff className="w-5 h-5" />
+                  <span className="text-sm">Aperçu indisponible</span>
+                </div>
+              )}
+            </AnimatePresence>
+
+            {/* Navigation Buttons */}
+            {hasMultipleImages && (
+              <>
+                <button
+                  onClick={handlePrev}
+                  className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-black/70 z-20"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-black/70 z-20"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                
+                {/* Dots */}
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                  {projectImages.map((_, idx) => (
+                    <div
+                      key={idx}
+                      className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
+                        idx === currentIndex ? "bg-white w-3" : "bg-white/40"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </div>
 
@@ -89,7 +189,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
           <div className="absolute inset-0 border border-white/0 group-hover:border-purple-500/50 rounded-xl transition-colors duration-300 -z-50" />
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
