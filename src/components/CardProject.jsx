@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, ArrowRight, ImageOff, ChevronLeft, ChevronRight } from "lucide-react";
+import { Github, Lock, ArrowRight, ImageOff, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Imgs = [] }) => {
+const CardProject = ({ Img, Title, Description, Github: GithubLink, id, Imgs = [] }) => {
   const [imgError, setImgError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
@@ -58,7 +58,8 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Imgs = []
     }
   };
 
-  const hasDemo = Boolean(ProjectLink);
+  const isPrivate = String(GithubLink).toLowerCase() === "private";
+  const hasGithub = Boolean(GithubLink) && !isPrivate;
   const hasDetails = Boolean(id);
 
   return (
@@ -142,25 +143,26 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Imgs = []
             </p>
 
             <div className="pt-4 flex items-center justify-between">
-              {/* Bouton Démo */}
-              {hasDemo ? (
+              {/* Lien GitHub */}
+              {hasGithub ? (
                 <a
-                  href={ProjectLink}
+                  href={GithubLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200"
-                  title="Ouvrir la démo dans un nouvel onglet"
+                  title="Voir le code source sur GitHub"
                 >
-                  <span className="text-sm font-medium">Démo en ligne</span>
-                  <ExternalLink className="w-4 h-4" />
+                  <Github className="w-4 h-4" />
+                  <span className="text-sm font-medium">GitHub</span>
                 </a>
               ) : (
                 <span
-                  className="text-gray-500 text-sm select-none"
+                  className="inline-flex items-center space-x-2 text-gray-500 text-sm select-none"
                   aria-disabled="true"
-                  title="Aucun lien de démo fourni"
+                  title={isPrivate ? "Le code source de ce projet est privé" : "Aucun lien GitHub fourni"}
                 >
-                  Démo indisponible
+                  <Lock className="w-4 h-4" />
+                  <span>{isPrivate ? "Code source privé" : "GitHub indisponible"}</span>
                 </span>
               )}
 

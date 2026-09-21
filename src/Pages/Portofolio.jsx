@@ -343,7 +343,7 @@ export default function FullWidthTabs() {
                       Imgs={project.Imgs}
                       Title={project.Title}
                       Description={project.Description}
-                      Link={project.Link}
+                      Github={project.Github}
                       id={project.id}
                     />
                   </div>
