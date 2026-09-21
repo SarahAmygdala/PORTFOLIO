@@ -43,8 +43,8 @@ export const translations = {
         projectsDesc: "Solutions web conçues avec soin",
         experiences: "Expériences",
         experiencesDesc: "Stages et formations",
-        years: "Années d’expérience",
-        yearsDesc: "Parcours d’amélioration continue",
+        years: "Années de pratique",
+        yearsDesc: "Études et projets en développement",
       },
     },
     portfolio: {
@@ -197,8 +197,8 @@ export const translations = {
         projectsDesc: "Carefully crafted web solutions",
         experiences: "Experiences",
         experiencesDesc: "Internships & training",
-        years: "Years of experience",
-        yearsDesc: "A path of continuous improvement",
+        years: "Years of practice",
+        yearsDesc: "Studies and development projects",
       },
     },
     portfolio: {
