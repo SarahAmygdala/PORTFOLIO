@@ -9,7 +9,7 @@ const socialLinks = [
     displayName: "Restons connectés",
     subText: "sur LinkedIn",
     icon: Linkedin,
-    url: "https://www.linkedin.com/in/ravels-sarah/", // ✅ protocole ajouté
+    url: "https://www.linkedin.com/in/sah-ra-266000439/",
     color: "#0A66C2",
     gradient: "from-[#0A66C2] to-[#0077B5]",
     isPrimary: true,

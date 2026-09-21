@@ -89,7 +89,7 @@ const TECH_STACK = [
 ];
 const SOCIAL_LINKS = [
   { icon: Github,   link: "https://github.com/SarahAmygdala" }, // remplace par ton GitHub
-  { icon: Linkedin, link: "https://www.linkedin.com/in/ravels-sarah/" }, // remplace par ton LinkedIn
+  { icon: Linkedin, link: "https://www.linkedin.com/in/sah-ra-266000439/" },
   { icon: Instagram,link: "https://www.instagram.com/ravelosonsarah.a?igsh=MTd0eGRvamk1cjNjMA%3D%3D&utm_source=qr" }  // remplace par ton Instagram
 ];
 
