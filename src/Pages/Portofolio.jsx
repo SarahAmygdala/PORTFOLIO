@@ -18,6 +18,7 @@ import Certificate from "../components/Certificate";
 import ExperienceCard from "../components/ExperienceCard";
 import { localProjects } from "../data/localProjects";
 import { experiences } from "../data/experiences";
+import { localCertificates } from "../data/localCertificates";
 import { Code, Award, Boxes } from "lucide-react";
 
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -107,29 +108,36 @@ function a11yProps(index) {
 
 // techStacks (noms propres conservés)
 const techStacks = [
+  // Front-end
   { icon: "html.svg", language: "HTML" },
   { icon: "css.svg", language: "CSS" },
   { icon: "javascript.svg", language: "JavaScript" },
-  { icon: "tailwind.svg", language: "Tailwind CSS" },
+  { icon: "typescript.svg", language: "TypeScript" },
   { icon: "reactjs.svg", language: "ReactJS" },
+  { icon: "vue.svg", language: "Vue.js" },
+  { icon: "alpinejs.svg", language: "Alpine.js" },
+  { icon: "tailwind.svg", language: "Tailwind CSS" },
   { icon: "vite.svg", language: "Vite" },
-  { icon: "nodejs.svg", language: "Node JS" },
-  { icon: "bootstrap.svg", language: "Bootstrap" },
-  { icon: "vercel.svg", language: "Vercel" },
-  { icon: "laravel.svg", language: "Laravel" },  
-  { icon: "vue.svg",     language: "Vue.js" },    
-  { icon: "mysql.svg",   language: "MySQL" }, 
+  // Back-end & bases de données
   { icon: "php.svg", language: "PHP" },
+  { icon: "laravel.svg", language: "Laravel" },
+  { icon: "mysql.svg", language: "MySQL" },
   { icon: "postgresql.svg", language: "PostgreSQL" },
-  { icon: "postman.svg", language: "Postman" },
+  // DevOps & outils
+  { icon: "git.svg", language: "Git" },
   { icon: "github.svg", language: "GitHub" },
+  { icon: "githubactions.svg", language: "GitHub Actions" },
+  { icon: "docker.svg", language: "Docker" },
+  { icon: "jenkins.svg", language: "Jenkins" },
+  { icon: "linux.svg", language: "Linux" },
+  { icon: "vercel.svg", language: "Vercel" },
 ];
 
 export default function FullWidthTabs() {
   const theme = useTheme();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState(localProjects);
-  const [certificates, setCertificates] = useState([]);
+  const [certificates, setCertificates] = useState(localCertificates);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const isMobile = window.innerWidth < 768;
@@ -163,11 +171,11 @@ export default function FullWidthTabs() {
       const combinedProjects = [...localProjects, ...filteredSupabaseProjects];
 
       setProjects(combinedProjects);
-      setCertificates(certificateData);
+      setCertificates([...localCertificates, ...certificateData]);
 
       // Cache local
       localStorage.setItem("projects", JSON.stringify(combinedProjects));
-      localStorage.setItem("certificates", JSON.stringify(certificateData));
+      localStorage.setItem("certificates", JSON.stringify([...localCertificates, ...certificateData]));
     } catch (error) {
       console.error("Erreur lors du chargement des données Supabase :", error.message);
     }
@@ -194,7 +202,15 @@ export default function FullWidthTabs() {
     }
 
     if (cachedCertificates) {
-      setCertificates(JSON.parse(cachedCertificates));
+      const parsedCertificates = JSON.parse(cachedCertificates);
+      const hasLocalCertificates = localCertificates.every(local =>
+        parsedCertificates.some(c => c.id === local.id && c.Img === local.Img)
+      );
+      if (hasLocalCertificates) {
+        setCertificates(parsedCertificates);
+      } else {
+        localStorage.removeItem("certificates");
+      }
     }
 
     fetchData(); // Synchronise ensuite avec les données les plus récentes
@@ -378,7 +394,7 @@ export default function FullWidthTabs() {
                         data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                         data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
                       >
-                        <Certificate ImgSertif={certificate.Img} />
+                        <Certificate ImgSertif={certificate.Img} Title={certificate.Title} />
                       </div>
                     ))}
                   </div>
@@ -399,6 +415,7 @@ export default function FullWidthTabs() {
                 {techStacks.map((stack, index) => (
                   <div
                     key={index}
+                    className="h-full"
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                     data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
                   >
