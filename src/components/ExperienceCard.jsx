@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, CalendarDays, ArrowRight } from "lucide-react";
 
-const ExperienceCard = ({ role, company, type, period, summary, missions = [], technologies = [], projectId }) => (
+const ExperienceCard = ({ role, company, type, period, summary, missions = [], technologies = [], projectId, logo }) => {
+  const [logoError, setLogoError] = useState(false);
+
+  return (
   <div className="group relative w-full">
     <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-lg border border-white/10 shadow-2xl transition-all duration-300 hover:shadow-purple-500/20 hover:border-purple-500/40">
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300" />
@@ -11,9 +14,21 @@ const ExperienceCard = ({ role, company, type, period, summary, missions = [], t
         {/* En-tête */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
           <div className="flex items-start gap-4">
-            <div className="shrink-0 p-3 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-white/10">
-              <Briefcase className="w-6 h-6 text-purple-300" />
-            </div>
+            {logo && !logoError ? (
+              <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 p-2 rounded-xl bg-white border border-white/10 flex items-center justify-center">
+                <img
+                  src={logo}
+                  alt={`Logo ${company}`}
+                  className="max-w-full max-h-full object-contain"
+                  loading="lazy"
+                  onError={() => setLogoError(true)}
+                />
+              </div>
+            ) : (
+              <div className="shrink-0 p-3 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-white/10">
+                <Briefcase className="w-6 h-6 text-purple-300" />
+              </div>
+            )}
             <div>
               <h3 className="text-lg md:text-xl font-semibold bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200 bg-clip-text text-transparent">
                 {role}
@@ -45,6 +60,7 @@ const ExperienceCard = ({ role, company, type, period, summary, missions = [], t
         )}
 
         {/* Technologies + lien projet */}
+        {(technologies.length > 0 || projectId) && (
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-2">
           <div className="flex flex-wrap gap-2">
             {technologies.map((tech) => (
@@ -66,9 +82,11 @@ const ExperienceCard = ({ role, company, type, period, summary, missions = [], t
             </Link>
           )}
         </div>
+        )}
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default ExperienceCard;
