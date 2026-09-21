@@ -3,6 +3,8 @@ import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles } from "lucide-rea
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 import { useLanguage } from '../i18n/LanguageContext'
+import { experiences } from '../data/experiences'
+import { localProjects } from '../data/localProjects'
 
 // Composants mémoïsés
 const Header = memo(() => {
@@ -110,9 +112,8 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
 const AboutPage = () => {
   const { t } = useLanguage();
   // Calculs mémoïsés
-  const { totalProjects, totalCertificates, YearExperience } = useMemo(() => {
+  const { totalProjects, YearExperience } = useMemo(() => {
     const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
-    const storedCertificates = JSON.parse(localStorage.getItem("certificates") || "[]");
     
     const startDate = new Date("2021-11-06");
     const today = new Date();
@@ -120,8 +121,8 @@ const AboutPage = () => {
       (today < new Date(today.getFullYear(), startDate.getMonth(), startDate.getDate()) ? 1 : 0);
 
     return {
-      totalProjects: storedProjects.length,
-      totalCertificates: storedCertificates.length,
+      // Le cache contient les projets locaux + Supabase ; au premier chargement il peut être vide.
+      totalProjects: Math.max(storedProjects.length, localProjects.length),
       YearExperience: experience
     };
   }, []);
@@ -157,7 +158,7 @@ const AboutPage = () => {
     {
       icon: Award,
       color: "from-[#a855f7] to-[#6366f1]",
-      value: totalCertificates,
+      value: experiences.length,
       label: t("about.stats.experiences"),
       description: t("about.stats.experiencesDesc"),
       animation: "fade-up",
@@ -170,7 +171,7 @@ const AboutPage = () => {
       description: t("about.stats.yearsDesc"),
       animation: "fade-left",
     },
-  ], [totalProjects, totalCertificates, YearExperience, t]);
+  ], [totalProjects, YearExperience, t]);
 
   return (
     <div
