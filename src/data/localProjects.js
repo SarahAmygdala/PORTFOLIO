@@ -16,7 +16,7 @@ export const localProjects = [
     Link: "",
     Github: "private",
     TechStack: [
-      { category: "Backend", technologies: ["Laravel 12", "PHP 8.3", "MySQL", "Laravel Modules", "Spatie Permission", "Laravel Scheduler"] },
+      { category: "Backend", technologies: ["Laravel 12", "PHP 8.4", "MySQL", "Laravel Modules", "Spatie Permission", "Laravel Scheduler"] },
       { category: "Frontend", technologies: ["Vue 3", "TypeScript", "Inertia.js", "Pinia", "Tailwind CSS", "AG Grid", "Chart.js", "FullCalendar"] },
       {
         category: { fr: "Documents & Outils", en: "Documents & Tools" },
