@@ -229,7 +229,7 @@ const AboutPage = () => {
             </div>
 
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 lg:gap-4 lg:px-0 w-full">
-              <a href="/CV.pdf" className="w-full lg:w-auto">
+              <a href="/CV.pdf" download="CV_RAVELOSON_Sarah_Amygdala_Developpeuse_Web_FullStack.pdf" className="w-full lg:w-auto">
                 <button 
                   data-aos="fade-up"
                   data-aos-duration="800"
